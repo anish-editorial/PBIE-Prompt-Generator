@@ -36,8 +36,8 @@ SCOPES = [
 ]
 
 
-creds = Credentials.from_service_account_file(
-    "pbie-prompt-generator-511f6bcfb9ab.json",
+creds = Credentials.from_service_account_info(
+    st.secrets["gcp_service_account"],
     scopes=SCOPES
 )
 
@@ -116,6 +116,7 @@ if st.button("Generate PBIE Prompt"):
 
 
     for placeholder, value in replacements.items():
+
         if value == "":
             value = "NO USER INPUT PROVIDED"
 
