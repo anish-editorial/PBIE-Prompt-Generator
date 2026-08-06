@@ -21,15 +21,16 @@ if "generated_prompt" not in st.session_state:
 # Header
 # -------------------------------------------------------
 
-st.title("📚 PBIE Prompt Generator")
+st.title("📚 Packt Book Intelligence Engine")
+st.subheader("AI-assisted Market Research Request Builder")
 
 st.caption(
-    "Prototype created by Anish during the Packt interview process. "
+    "Prototype created independently by Anish during the Packt interview process. "
     "This proof of concept demonstrates how AI can standardize and accelerate publishing intelligence workflows."
 )
 
 st.write(
-    "Complete a research request and instantly generate a standardized PBIE prompt."
+    "Create a structured PBIE research request and instantly generate a standardized prompt for AI-assisted market analysis."
 )
 
 # -------------------------------------------------------
@@ -38,9 +39,9 @@ st.write(
 
 tab1, tab2, tab3 = st.tabs(
     [
-        "📝 New Request",
-        "📄 Generated Prompt",
-        "💡 About"
+        "📝 New Research Request",
+        "📄 Generated PBIE Prompt",
+        "🚀 About this Prototype"
     ]
 )
 
@@ -55,10 +56,9 @@ with tab1:
     col1, col2 = st.columns(2)
 
     with col1:
-
         book_url = st.text_input(
-            "Book URL",
-            placeholder="https://www.packtpub.com/..."
+            "Packt Book URL",
+            placeholder="https://www.packtpub.com/en-.../product/..."
         )
 
         analysis_purpose = st.selectbox(
@@ -88,15 +88,10 @@ with tab1:
 
         analysis_depth = st.selectbox(
             "Analysis Depth",
-            [
-                "Light",
-                "Standard",
-                "Comprehensive"
-            ]
+            ["Light", "Standard", "Comprehensive"]
         )
 
     with col2:
-
         business_objective = st.multiselect(
             "Business Objectives",
             [
@@ -124,7 +119,7 @@ with tab1:
 
     internal_insights = st.text_area(
         "Internal Insights",
-        placeholder="Example: Sales have declined over the past six months. Readers requested more practical examples..."
+        placeholder="Example: Sales have declined over the past six months..."
     )
 
     additional_notes = st.text_area(
@@ -134,46 +129,47 @@ with tab1:
 
     st.divider()
 
-    if st.button("🚀 Generate PBIE Prompt", use_container_width=True):
+    generate = st.button(
+        "🚀 Generate PBIE Prompt",
+        use_container_width=True,
+        disabled=(book_url.strip() == "")
+    )
+
+    if generate:
 
         with open("pbie_template.md", "r", encoding="utf-8") as file:
             template = file.read()
 
         replacements = {
-
             "{{BOOK_URL}}": book_url,
-
             "{{ANALYSIS_PURPOSE}}": analysis_purpose,
-
             "{{BUSINESS_OBJECTIVE}}": ", ".join(business_objective),
-
             "{{REPORT_AUDIENCE}}": report_audience,
-
             "{{INTERNAL_INSIGHTS}}": internal_insights,
-
             "{{PRIORITY_AREAS}}": ", ".join(priority_areas),
-
             "{{ANALYSIS_DEPTH}}": analysis_depth,
-
-            "{{ADDITIONAL_NOTES}}": additional_notes
-
+            "{{ADDITIONAL_NOTES}}": additional_notes,
         }
 
         for placeholder, value in replacements.items():
-
             if value == "":
                 value = "NO USER INPUT PROVIDED"
-
-            template = template.replace(
-                placeholder,
-                str(value)
-            )
+            template = template.replace(placeholder, str(value))
 
         st.session_state.generated_prompt = template
 
-        st.success("✅ Prompt generated successfully!")
+        st.success("✅ PBIE Prompt generated successfully!")
 
-        st.info("Open the 'Generated Prompt' tab to copy or download it.")
+        st.info(
+            f"""**Analysis Purpose:** {analysis_purpose}
+
+**Audience:** {report_audience}
+
+**Business Objectives:** {", ".join(business_objective) if business_objective else "None selected"}
+
+Open the **Generated PBIE Prompt** tab to review or download the output.
+"""
+        )
 
 # =======================================================
 # TAB 2
@@ -184,14 +180,11 @@ with tab2:
     st.subheader("Generated PBIE Prompt")
 
     if st.session_state.generated_prompt == "":
-
         st.info(
             "No prompt has been generated yet.\n\n"
-            "Complete the form in **New Request** and click **Generate PBIE Prompt**."
+            "Complete the form in **New Research Request** and click **Generate PBIE Prompt**."
         )
-
     else:
-
         st.text_area(
             "Prompt",
             st.session_state.generated_prompt,
@@ -230,9 +223,22 @@ This prototype standardizes the intake process by converting a few business requ
 - 🤖 Makes AI-assisted research easier to scale
 - 📈 Produces more consistent outputs
 - 👥 Enables non-prompt-engineers to use PBIE effectively
+""")
 
----
+    st.subheader("Workflow")
 
+    st.code("""Research Request
+        │
+        ▼
+Standardized PBIE Prompt
+        │
+        ▼
+LLM (Future)
+        │
+        ▼
+Market Intelligence Report""")
+
+    st.markdown("""
 ### Future Roadmap
 
 With access to an LLM API (e.g. OpenAI), this workflow could automatically generate the complete market research report instead of only producing the prompt.
@@ -246,3 +252,9 @@ Potential future capabilities include:
 - PDF/Markdown report export
 - Research history and collaboration
 """)
+
+st.divider()
+
+st.caption(
+    "Packt Book Intelligence Engine • Prototype v0.1 • Created by Anish Baskar"
+)
