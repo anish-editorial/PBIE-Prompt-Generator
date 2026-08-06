@@ -2,4 +2,13 @@ pbie-prompt-generator-511f6bcfb9ab.json
 responses.csv
 output/
 __pycache__/
+# Google credentials
+*.json
+secrets.toml
+
+# Local files
+responses.csv
+output/
+__pycache__/
 .DS_Store
+convert_secret.py

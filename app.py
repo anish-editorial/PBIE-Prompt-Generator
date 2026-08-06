@@ -1,144 +1,248 @@
 import streamlit as st
-import gspread
-from google.oauth2.service_account import Credentials
-import pandas as pd
 
-
-# -----------------------------
-# Page Settings
-# -----------------------------
+# -------------------------------------------------------
+# Page Configuration
+# -------------------------------------------------------
 
 st.set_page_config(
     page_title="PBIE Prompt Generator",
-    page_icon="📚"
+    page_icon="📚",
+    layout="wide"
 )
 
+# -------------------------------------------------------
+# Session State
+# -------------------------------------------------------
+
+if "generated_prompt" not in st.session_state:
+    st.session_state.generated_prompt = ""
+
+# -------------------------------------------------------
+# Header
+# -------------------------------------------------------
 
 st.title("📚 PBIE Prompt Generator")
 
 st.caption(
     "Prototype created by Anish during the Packt interview process. "
-    "This proof of concept demonstrates the potential of AI-assisted workflows for publishing intelligence."
+    "This proof of concept demonstrates how AI can standardize and accelerate publishing intelligence workflows."
 )
 
 st.write(
-    "Generate standardized Packt Book Intelligence Engine prompts from Google Form responses."
+    "Complete a research request and instantly generate a standardized PBIE prompt."
 )
 
+# -------------------------------------------------------
+# Tabs
+# -------------------------------------------------------
 
-# -----------------------------
-# Connect to Google Sheet
-# -----------------------------
-
-SCOPES = [
-    "https://www.googleapis.com/auth/spreadsheets.readonly",
-    "https://www.googleapis.com/auth/drive.readonly"
-]
-
-
-creds = Credentials.from_service_account_info(
-    st.secrets["gcp_service_account"],
-    scopes=SCOPES
+tab1, tab2, tab3 = st.tabs(
+    [
+        "📝 New Request",
+        "📄 Generated Prompt",
+        "💡 About"
+    ]
 )
 
+# =======================================================
+# TAB 1
+# =======================================================
 
-client = gspread.authorize(creds)
+with tab1:
 
-sheet = client.open("PBIE Requests").sheet1
+    st.subheader("Research Request")
 
-responses = sheet.get_all_records()
+    col1, col2 = st.columns(2)
 
+    with col1:
 
-# -----------------------------
-# Select Request
-# -----------------------------
-
-request_number = st.selectbox(
-    "Select a PBIE Request",
-    range(1, len(responses) + 1)
-)
-
-
-row = responses[request_number - 1]
-
-
-st.subheader("Book Information")
-
-st.write(row["Book URL"])
-
-st.write(
-    "Audience:",
-    row["Who is the report for?"]
-)
-
-
-# -----------------------------
-# Generate Prompt
-# -----------------------------
-
-if st.button("Generate PBIE Prompt"):
-
-    with open("pbie_template.md", "r", encoding="utf-8") as file:
-        template = file.read()
-
-
-    replacements = {
-
-        "{{BOOK_URL}}": row.get("Book URL", ""),
-
-        "{{ANALYSIS_PURPOSE}}":
-            row.get("Analysis Purpose", ""),
-
-        "{{BUSINESS_OBJECTIVE}}":
-            row.get("Business Objective", ""),
-
-        "{{REPORT_AUDIENCE}}":
-            row.get("Who is the report for?", ""),
-
-        "{{INTERNAL_INSIGHTS}}":
-            row.get(
-                "Are there any internal insights PBIE should consider?\n\nExamples:\n- Sales have declined over the past six months.\n- Readers requested more hands-on labs.\n- We plan to launch a second edition next year.",
-                ""
-            ),
-
-        "{{PRIORITY_AREAS}}":
-            row.get(
-                "Which areas should PBIE emphasize?\n\nPBIE will still perform the complete analysis; these selections only increase the depth of these sections.",
-                ""
-            ),
-
-        "{{ANALYSIS_DEPTH}}":
-            row.get("Analysis Depth", ""),
-
-        "{{ADDITIONAL_NOTES}}":
-            row.get("Additional Notes", "")
-    }
-
-
-    for placeholder, value in replacements.items():
-
-        if value == "":
-            value = "NO USER INPUT PROVIDED"
-
-        template = template.replace(
-            placeholder,
-            str(value)
+        book_url = st.text_input(
+            "Book URL",
+            placeholder="https://www.packtpub.com/..."
         )
 
+        analysis_purpose = st.selectbox(
+            "Analysis Purpose",
+            [
+                "Competitor Benchmarking",
+                "Acquisition Evaluation",
+                "Market Validation",
+                "Portfolio Review",
+                "New Edition Evaluation",
+                "Marketing Research",
+                "Other"
+            ]
+        )
 
-    st.success("PBIE Prompt Generated")
+        report_audience = st.selectbox(
+            "Report Audience",
+            [
+                "Portfolio Director",
+                "Content Engineer",
+                "Marketing Team",
+                "Editorial Team",
+                "Author",
+                "Other"
+            ]
+        )
 
+        analysis_depth = st.selectbox(
+            "Analysis Depth",
+            [
+                "Light",
+                "Standard",
+                "Comprehensive"
+            ]
+        )
 
-    st.text_area(
-        "Generated Prompt",
-        template,
-        height=600
+    with col2:
+
+        business_objective = st.multiselect(
+            "Business Objectives",
+            [
+                "Increase Sales",
+                "Improve Discoverability",
+                "Identify Content Gaps",
+                "Improve Reader Satisfaction",
+                "Create Marketing Assets",
+                "Evaluate for New Edition"
+            ]
+        )
+
+        priority_areas = st.multiselect(
+            "Priority Areas",
+            [
+                "Competitor Analysis",
+                "Reader Feedback",
+                "Marketing Opportunities",
+                "Commercial Potential",
+                "Author Background",
+                "SEO & Discoverability",
+                "Pricing Strategy"
+            ]
+        )
+
+    internal_insights = st.text_area(
+        "Internal Insights",
+        placeholder="Example: Sales have declined over the past six months. Readers requested more practical examples..."
     )
 
-
-    st.download_button(
-        label="Download Prompt",
-        data=template,
-        file_name="PBIE_Prompt.md",
-        mime="text/markdown"
+    additional_notes = st.text_area(
+        "Additional Notes",
+        placeholder="Any additional context or instructions..."
     )
+
+    st.divider()
+
+    if st.button("🚀 Generate PBIE Prompt", use_container_width=True):
+
+        with open("pbie_template.md", "r", encoding="utf-8") as file:
+            template = file.read()
+
+        replacements = {
+
+            "{{BOOK_URL}}": book_url,
+
+            "{{ANALYSIS_PURPOSE}}": analysis_purpose,
+
+            "{{BUSINESS_OBJECTIVE}}": ", ".join(business_objective),
+
+            "{{REPORT_AUDIENCE}}": report_audience,
+
+            "{{INTERNAL_INSIGHTS}}": internal_insights,
+
+            "{{PRIORITY_AREAS}}": ", ".join(priority_areas),
+
+            "{{ANALYSIS_DEPTH}}": analysis_depth,
+
+            "{{ADDITIONAL_NOTES}}": additional_notes
+
+        }
+
+        for placeholder, value in replacements.items():
+
+            if value == "":
+                value = "NO USER INPUT PROVIDED"
+
+            template = template.replace(
+                placeholder,
+                str(value)
+            )
+
+        st.session_state.generated_prompt = template
+
+        st.success("✅ Prompt generated successfully!")
+
+        st.info("Open the 'Generated Prompt' tab to copy or download it.")
+
+# =======================================================
+# TAB 2
+# =======================================================
+
+with tab2:
+
+    st.subheader("Generated PBIE Prompt")
+
+    if st.session_state.generated_prompt == "":
+
+        st.info(
+            "No prompt has been generated yet.\n\n"
+            "Complete the form in **New Request** and click **Generate PBIE Prompt**."
+        )
+
+    else:
+
+        st.text_area(
+            "Prompt",
+            st.session_state.generated_prompt,
+            height=650
+        )
+
+        st.download_button(
+            "⬇️ Download Prompt",
+            data=st.session_state.generated_prompt,
+            file_name="PBIE_Prompt.md",
+            mime="text/markdown",
+            use_container_width=True
+        )
+
+# =======================================================
+# TAB 3
+# =======================================================
+
+with tab3:
+
+    st.subheader("About this Prototype")
+
+    st.markdown("""
+### Why was this built?
+
+Publishing teams often perform market research before acquiring, updating, or marketing a book. Creating detailed prompts manually is repetitive and can lead to inconsistent research quality.
+
+This prototype standardizes the intake process by converting a few business requirements into a reusable PBIE prompt.
+
+---
+
+### Benefits
+
+- ⏱️ Reduces manual prompt writing
+- 📚 Standardizes research requests
+- 🤖 Makes AI-assisted research easier to scale
+- 📈 Produces more consistent outputs
+- 👥 Enables non-prompt-engineers to use PBIE effectively
+
+---
+
+### Future Roadmap
+
+With access to an LLM API (e.g. OpenAI), this workflow could automatically generate the complete market research report instead of only producing the prompt.
+
+Potential future capabilities include:
+
+- Automated competitor benchmarking
+- Reader sentiment analysis
+- SEO opportunity detection
+- Commercial opportunity scoring
+- PDF/Markdown report export
+- Research history and collaboration
+""")
